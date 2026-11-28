@@ -30,7 +30,7 @@ export const parseMarkdownSections = (markdown: string): Section[] => {
 
 			// Format alphabetic sub-items in numbered lists
 			if (inList && /^\s*[a-z]\)\s/.test(lines[i])) {
-				lines[i] = lines[i].replace(/^(\s*)([a-z])\)\s+(.+)$/, '$1   - $2) $3')
+				lines[i] = lines[i].replace(/^(\s*)([a-z])\)\s+/, '$1   - $2) ')
 			}
 
 			// End list if we hit an empty line and the next line doesn't continue the list

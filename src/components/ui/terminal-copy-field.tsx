@@ -20,7 +20,7 @@ export const TerminalCopyField = ({
 		// Only remove spaces when removeSpaces is set
 		const textToCopy = removeSpaces ? value.replace(/\s/g, '') : value
 
-		navigator.clipboard.writeText(textToCopy).then(() => {
+		void navigator.clipboard.writeText(textToCopy).then(() => {
 			setCopied(true)
 			setTimeout(() => setCopied(false), 2000)
 		})

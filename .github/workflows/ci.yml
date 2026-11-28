@@ -27,7 +27,7 @@ jobs:
         run: bun run generate
 
       - name: Run TypeScript checks
-        run: bunx tsc --noEmit
+        run: bun run typecheck
 
       - name: Run Biome check
         run: bun run ci:biome

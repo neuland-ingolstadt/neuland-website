@@ -29,12 +29,12 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      
+
       - name: Build content collections
         run: bun run generate
 
       - name: Run TypeScript checks
-        run: bunx tsc --noEmit
+        run: bun run typecheck
 
       - name: Run Biome check
         run: bun run ci:biome

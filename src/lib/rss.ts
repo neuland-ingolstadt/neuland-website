@@ -8,13 +8,13 @@ function extractDescription(content: string): string {
 	let text = content.replace(/^---[\s\S]*?---/, '').trim()
 
 	// Handle headings properly - replace with bold text and preserve line breaks for RSS
-	text = text.replace(/^(#{1,6})\s+(.*)$/gm, '<strong>$2</strong>')
+	text = text.replace(/^(#{1,6})\s+([^\n]*)$/gm, '<strong>$2</strong>')
 
 	// Remove image markdown
 	text = text.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
 
 	// Convert links to plain text
-	text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+	text = text.replace(/\[([^\]\n]+)\]\([^)\n]*\)/g, '$1')
 
 	// Preserve paragraph breaks by converting double newlines to <br> tags
 	text = text.replace(/\n\n+/g, '<br><br>')

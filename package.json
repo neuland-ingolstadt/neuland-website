@@ -12,7 +12,8 @@
     "lint": "biome lint",
     "fmt": "biome check --fix",
     "fmt:unsafe": "biome check --fix --unsafe",
-    "ci:biome": "biome ci ."
+    "ci:biome": "biome ci .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aptabase/react": "0.4.0",

@@ -113,7 +113,7 @@ export function useRouter() {
 }
 
 export function getPathname(): string {
-	if (typeof window === 'undefined') return defaultLocale ? '/' : '/'
+	if (typeof window === 'undefined') return '/'
 	return window.location.pathname
 }
 

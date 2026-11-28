@@ -324,16 +324,11 @@ const TerminalEvents: React.FC<TerminalEventsProps> = ({
 										{eventsData?.events
 											?.slice(0, MAX_PREVIEW_EVENTS)
 											.map((event, index) => (
-												// biome-ignore lint/a11y/noStaticElementInteractions: no problem
-												<div
+												<button
+													type="button"
 													key={index}
 													onClick={() => handleEventClick(index)}
-													className="mb-1 cursor-pointer p-1 transition-opacity hover:opacity-70"
-													onKeyDown={(e) => {
-														if (e.key === 'Enter') {
-															handleEventClick(index)
-														}
-													}}
+													className="mb-1 cursor-pointer p-1 transition-opacity hover:opacity-70 w-full text-left bg-transparent border-0"
 												>
 													<div className="flex flex-wrap items-center gap-2">
 														<strong className="text-terminal-lightGreen text-[1.05rem] wrap-break-word">
@@ -368,7 +363,7 @@ const TerminalEvents: React.FC<TerminalEventsProps> = ({
 													))}
 													{renderCountdown(event)}
 													{/* rrule short text removed in new API */}
-												</div>
+												</button>
 											))}
 										<Link
 											href="/events"

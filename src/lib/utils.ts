@@ -12,7 +12,7 @@ export function cn(...inputs: ClassValue[]) {
 export function markerRotation(key: string): string {
 	let hash = 0
 	for (let i = 0; i < key.length; i++) {
-		hash = (hash * 31 + key.charCodeAt(i)) | 0
+		hash = Math.imul(hash, 31) + key.charCodeAt(i)
 	}
 	const angle = ((Math.abs(hash) % 101) / 100) * 10 - 5
 	return `rotate(${angle.toFixed(1)}deg)`
