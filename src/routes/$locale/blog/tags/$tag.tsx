@@ -19,7 +19,8 @@ import {
 	PaginationPrevious
 } from '@/components/ui/pagination'
 import { Link, useRouter } from '@/i18n/navigation'
-import { useTranslations } from '@/i18n/react'
+import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { pageMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/blog/tags/$tag')({
 	validateSearch: (search: Record<string, unknown>) => {
@@ -31,7 +32,13 @@ export const Route = createFileRoute('/$locale/blog/tags/$tag')({
 	head: ({ params }) => {
 		const tag = decodeURIComponent(params.tag)
 		const displayTag = tag.charAt(0).toUpperCase() + tag.slice(1)
-		return { meta: [{ title: `${displayTag} - Neuland Blog` }] }
+		const t = createTranslator(resolveLocale(params.locale), 'Blog.metadata')
+		return {
+			meta: pageMeta({
+				title: `${displayTag} - ${t('title')}`,
+				description: t('description')
+			})
+		}
 	},
 	component: TagPage
 })

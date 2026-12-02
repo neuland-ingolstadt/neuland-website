@@ -3,6 +3,7 @@ import type { ProjectDetails } from '@/components/Projects/project-card'
 import ProjectDetailClient from '@/components/Projects/project-detail-client'
 import projectsData from '@/data/projects.json'
 import { createTranslator, resolveLocale } from '@/i18n/react'
+import { pageMeta, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/projects/$id')({
 	loader: ({ params }) => {
@@ -22,8 +23,13 @@ export const Route = createFileRoute('/$locale/projects/$id')({
 		if (!loaderData) {
 			return { meta: [{ title: t('notFound') }] }
 		}
+		const { project } = loaderData
 		return {
-			meta: [{ title: `${loaderData.project.title} - Neuland Projekte` }]
+			meta: pageMeta({
+				title: `${project.title} - ${SITE_NAME}`,
+				description: project.description,
+				image: project.imageUrl ? `${SITE_URL}${project.imageUrl}` : undefined
+			})
 		}
 	},
 	component: ProjectDetailPage

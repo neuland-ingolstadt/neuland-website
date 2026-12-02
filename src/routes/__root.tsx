@@ -15,6 +15,14 @@ import {
 	type Locale,
 	resolveLocale
 } from '@/i18n/routing'
+import {
+	DEFAULT_OG_IMAGE,
+	LOGO_URL,
+	localizedUrls,
+	SITE_NAME,
+	SITE_URL,
+	stripLocale
+} from '@/lib/seo'
 import '@/styles/index.css'
 
 const themeScript = `
@@ -50,9 +58,19 @@ function localeFromPathname(pathname: string): Locale {
 	return hasLocale(segment) ? segment : defaultLocale
 }
 
-function usePathLocale(): Locale {
+function usePathname(): string {
 	return useRouterState({
-		select: (state) => localeFromPathname(state.location.pathname)
+		select: (state) => state.location.pathname
+	})
+}
+
+/** Paginated lists (`?page=2`) are distinct pages and keep their own canonical. */
+function usePageQuery(): string {
+	return useRouterState({
+		select: (state) => {
+			const page = Number((state.location.search as { page?: unknown }).page)
+			return Number.isInteger(page) && page > 1 ? `?page=${page}` : ''
+		}
 	})
 }
 
@@ -60,6 +78,7 @@ export const Route = createRootRoute({
 	head: () => ({
 		meta: [
 			{ charSet: 'utf-8' },
+			{ title: SITE_NAME },
 			{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
 			{ name: 'color-scheme', content: 'dark light' },
 			{
@@ -72,7 +91,10 @@ export const Route = createRootRoute({
 				content: '#f5f8f5',
 				media: '(prefers-color-scheme: light)'
 			},
-			{ name: 'fediverse:creator', content: '@neuland@social.tchncs.de' }
+			{ name: 'fediverse:creator', content: '@neuland@social.tchncs.de' },
+			{ property: 'og:site_name', content: SITE_NAME },
+			{ property: 'og:image', content: DEFAULT_OG_IMAGE },
+			{ name: 'twitter:card', content: 'summary_large_image' }
 		],
 		links: [
 			{ rel: 'me', href: 'https://social.tchncs.de/@neuland' },
@@ -93,7 +115,10 @@ export const Route = createRootRoute({
 })
 
 function RootComponent(): ReactNode {
-	const locale = usePathLocale()
+	const pathname = usePathname()
+	const locale = localeFromPathname(pathname)
+	const path = stripLocale(pathname)
+	const pageQuery = usePageQuery()
 	const t = createTranslator(resolveLocale(locale), 'Metadata')
 
 	const jsonLd = {
@@ -102,6 +127,7 @@ function RootComponent(): ReactNode {
 		'@id': 'https://neuland-ingolstadt.de/',
 		name: 'Neuland Ingolstadt e.V.',
 		url: 'https://neuland-ingolstadt.de/',
+		logo: LOGO_URL,
 		description: t('jsonLd.description'),
 		address: {
 			'@type': 'PostalAddress',
@@ -140,6 +166,33 @@ function RootComponent(): ReactNode {
 					dangerouslySetInnerHTML={{ __html: themeScript }}
 				/>
 				<HeadContent />
+				<link
+					rel="canonical"
+					href={`${SITE_URL}/${locale}${path}${pageQuery}`}
+				/>
+				{localizedUrls(`${path}${pageQuery}`).map(
+					({ locale: hreflang, url }) => (
+						<link
+							key={hreflang}
+							rel="alternate"
+							hrefLang={hreflang}
+							href={url}
+						/>
+					)
+				)}
+				<link
+					rel="alternate"
+					hrefLang="x-default"
+					href={`${SITE_URL}${path || '/'}${pageQuery}`}
+				/>
+				<meta
+					property="og:url"
+					content={`${SITE_URL}/${locale}${path}${pageQuery}`}
+				/>
+				<meta
+					property="og:locale"
+					content={locale === 'de' ? 'de_DE' : 'en_US'}
+				/>
 				<script
 					type="application/ld+json"
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: ok

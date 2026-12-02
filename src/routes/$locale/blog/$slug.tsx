@@ -11,7 +11,8 @@ import {
 	BreadcrumbSeparator
 } from '@/components/ui/breadcrumb'
 import { Link } from '@/i18n/navigation'
-import { useTranslations } from '@/i18n/react'
+import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { jsonLdScript, pageMeta, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 type Author = {
 	name: string
@@ -28,9 +29,39 @@ export const Route = createFileRoute('/$locale/blog/$slug')({
 		}
 		return { post }
 	},
-	head: ({ loaderData }) => ({
-		meta: [{ title: loaderData?.post.title ?? 'Neuland Blog' }]
-	}),
+	head: ({ params, loaderData }) => {
+		const t = createTranslator(resolveLocale(params.locale), 'Blog.metadata')
+		if (!loaderData) {
+			return { meta: [{ title: t('title') }] }
+		}
+
+		const { post } = loaderData
+		const description = post.description ?? t('description')
+		return {
+			meta: pageMeta({
+				title: `${post.title} - ${t('title')}`,
+				description,
+				type: 'article'
+			}),
+			scripts: [
+				jsonLdScript({
+					'@context': 'https://schema.org',
+					'@type': 'BlogPosting',
+					headline: post.title,
+					description,
+					datePublished: post.date,
+					url: `${SITE_URL}/${params.locale}${post.url}`,
+					keywords: post.tags,
+					author: post.authors.map((author) =>
+						typeof author === 'string'
+							? { '@type': 'Person', name: author }
+							: { '@type': 'Person', name: author.name, url: author.link }
+					),
+					publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }
+				})
+			]
+		}
+	},
 	component: PostPage
 })
 

@@ -11,6 +11,7 @@ import ProjectsShowcase from '@/components/Projects/projects-showcase'
 import TerminalMembership from '@/components/terminal-membership'
 import TerminalPartners from '@/components/terminal-partners'
 import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { pageMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/')({
 	loader: async () => {
@@ -20,9 +21,7 @@ export const Route = createFileRoute('/$locale/')({
 	head: ({ params }) => {
 		const t = createTranslator(resolveLocale(params.locale), 'Metadata')
 		return {
-			meta: [
-				{ title: t('title'), name: 'description', content: t('description') }
-			]
+			meta: pageMeta({ title: t('title'), description: t('description') })
 		}
 	},
 	component: Index

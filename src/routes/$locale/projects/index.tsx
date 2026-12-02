@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import ProjectsPage from '@/components/Projects/projects-page'
 import { createTranslator, resolveLocale } from '@/i18n/react'
+import { pageMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/projects/')({
 	head: ({ params }) => {
@@ -9,9 +10,7 @@ export const Route = createFileRoute('/$locale/projects/')({
 			'Projects.metadata'
 		)
 		return {
-			meta: [
-				{ title: t('title'), name: 'description', content: t('description') }
-			]
+			meta: pageMeta({ title: t('title'), description: t('description') })
 		}
 	},
 	component: () => <ProjectsPage />

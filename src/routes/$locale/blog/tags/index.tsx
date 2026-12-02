@@ -9,12 +9,20 @@ import {
 	BreadcrumbSeparator
 } from '@/components/ui/breadcrumb'
 import { Link } from '@/i18n/navigation'
-import { useTranslations } from '@/i18n/react'
+import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { pageMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/blog/tags/')({
-	head: () => ({
-		meta: [{ title: 'Neuland Blog Tags' }]
-	}),
+	head: ({ params }) => {
+		const locale = resolveLocale(params.locale)
+		const t = createTranslator(locale, 'Blog')
+		return {
+			meta: pageMeta({
+				title: `${t('allTags')} - ${t('metadata.title')}`,
+				description: t('metadata.description')
+			})
+		}
+	},
 	component: TagsIndexPage
 })
 

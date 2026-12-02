@@ -12,10 +12,12 @@ import TerminalButton from '@/components/terminal-button'
 import { Link } from '@/i18n/navigation'
 import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
 import {
+	buildEventJsonLd,
 	formatEventDateAndTime,
 	getLocalizedEventDescription,
 	getLocalizedEventTitle
 } from '@/lib/events'
+import { jsonLdScript, pageMeta } from '@/lib/seo'
 import { getEventDetail } from '@/server/events'
 
 export const Route = createFileRoute('/$locale/events/$id')({
@@ -37,7 +39,6 @@ export const Route = createFileRoute('/$locale/events/$id')({
 	head: ({ params, loaderData }) => {
 		const locale = resolveLocale(params.locale)
 		const t = createTranslator(locale, 'Events.metadata')
-		const tEvents = createTranslator(locale, 'Events')
 
 		if (!loaderData) {
 			return { meta: [{ title: t('notFound') }] }
@@ -49,12 +50,18 @@ export const Route = createFileRoute('/$locale/events/$id')({
 
 		return {
 			meta: [
-				{
-					title: `${title} - ${t('title')}`,
-					name: 'description',
-					content: description ?? tEvents('description')
-				}
-			]
+				...pageMeta({ title: `${title} - ${t('title')}`, description }),
+				...(loaderData.event.isInternal
+					? [{ name: 'robots', content: 'noindex' }]
+					: [])
+			],
+			scripts: loaderData.event.isInternal
+				? []
+				: [
+						jsonLdScript(
+							buildEventJsonLd(loaderData.event, locale, description)
+						)
+					]
 		}
 	},
 	component: EventDetailPage

@@ -9,10 +9,15 @@ import {
 	BreadcrumbSeparator
 } from '@/components/ui/breadcrumb'
 import { Link } from '@/i18n/navigation'
-import { useTranslations } from '@/i18n/react'
+import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { SITE_NAME } from '@/lib/seo'
 import { getMultipleOutlineDocuments, OUTLINE_IDS } from '@/server/legal'
 
 export const Route = createFileRoute('/$locale/legal/datenschutzordnung')({
+	head: ({ params }) => {
+		const t = createTranslator(resolveLocale(params.locale), 'Footer')
+		return { meta: [{ title: `${t('privacyPolicyNeuland')} - ${SITE_NAME}` }] }
+	},
 	loader: () =>
 		getMultipleOutlineDocuments({
 			data: [OUTLINE_IDS.datenschutzOrdnung, OUTLINE_IDS.datenschutzHinweise]
