@@ -1,3 +1,4 @@
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import type { Event } from '@/services/events'
 
 const EVENT_TIMEZONE = 'Europe/Berlin'
@@ -101,4 +102,40 @@ export function getEventCountdown(
 	if (abs < 14 * DAY) return rtf.format(Math.round(diff / DAY), 'day')
 	if (abs < 60 * DAY) return rtf.format(Math.round(diff / (7 * DAY)), 'week')
 	return rtf.format(Math.round(diff / (30 * DAY)), 'month')
+}
+
+/** schema.org Event structured data for Google rich results. */
+export function buildEventJsonLd(
+	event: Event,
+	locale: string,
+	description: string
+) {
+	const timestamp = getEventTimestamp(event)
+	const end = event.endDateTime ? new Date(event.endDateTime) : null
+	const url = `${SITE_URL}/${locale}/events/${event.id}`
+	const organizer = {
+		'@type': 'Organization',
+		name: SITE_NAME,
+		url: SITE_URL
+	}
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'Event',
+		name: getLocalizedEventTitle(event, locale),
+		description,
+		url,
+		...(timestamp && { startDate: new Date(timestamp).toISOString() }),
+		...(end && !Number.isNaN(end.getTime()) && { endDate: end.toISOString() }),
+		eventStatus: 'https://schema.org/EventScheduled',
+		eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+		location: {
+			'@type': 'Place',
+			name: event.location || SITE_NAME,
+			address: event.location || 'Esplanade 10, 85049 Ingolstadt, DE'
+		},
+		organizer,
+		performer: organizer,
+		image: DEFAULT_OG_IMAGE
+	}
 }

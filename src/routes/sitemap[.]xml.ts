@@ -3,10 +3,13 @@ import { allPosts } from 'content-collections'
 import type { ProjectDetails } from '@/components/Projects/project-card'
 import projectsData from '@/data/projects.json'
 import { positions } from '@/lib/positions'
+import { localizedUrls, SITE_URL } from '@/lib/seo'
+import { fetchAllEvents } from '@/services/events'
 
 type SitemapEntry = {
-	url: string
-	lastModified: string
+	/** Path without locale prefix, e.g. `/blog`. */
+	path: string
+	lastModified?: string
 	changeFrequency: string
 	priority: number
 }
@@ -20,107 +23,110 @@ function escapeXml(value: string): string {
 		.replaceAll("'", '&apos;')
 }
 
-function buildSitemap(): string {
-	const baseUrl = 'https://neuland-ingolstadt.de'
-	const now = new Date().toISOString()
+function toIsoDate(value: string | null | undefined): string | undefined {
+	if (!value) return undefined
+	const date = new Date(value)
+	return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
 
-	// Static pages
+/** One `<url>` per locale, each listing all language alternates. */
+function renderEntry(entry: SitemapEntry): string {
+	const urls = localizedUrls(entry.path)
+	const alternates = [
+		...urls.map(
+			({ locale, url }) =>
+				`    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(url)}"/>`
+		),
+		`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${SITE_URL}${entry.path || '/'}`)}"/>`
+	].join('\n')
+
+	return urls
+		.map(
+			({ url }) => `  <url>
+    <loc>${escapeXml(url)}</loc>
+${alternates}${
+	entry.lastModified
+		? `\n    <lastmod>${escapeXml(entry.lastModified)}</lastmod>`
+		: ''
+}
+    <changefreq>${escapeXml(entry.changeFrequency)}</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`
+		)
+		.join('\n')
+}
+
+async function buildSitemap(): Promise<string> {
 	const staticPages: SitemapEntry[] = [
+		{ path: '', changeFrequency: 'weekly', priority: 1.0 },
+		{ path: '/blog', changeFrequency: 'weekly', priority: 0.8 },
+		{ path: '/blog/tags', changeFrequency: 'weekly', priority: 0.4 },
+		{ path: '/projects', changeFrequency: 'weekly', priority: 0.8 },
+		{ path: '/open-positions', changeFrequency: 'weekly', priority: 0.7 },
+		{ path: '/events', changeFrequency: 'daily', priority: 0.8 },
+		{ path: '/donation', changeFrequency: 'monthly', priority: 0.5 },
+		{ path: '/legal/impressum', changeFrequency: 'monthly', priority: 0.3 },
+		{ path: '/legal/datenschutz', changeFrequency: 'monthly', priority: 0.3 },
 		{
-			url: baseUrl,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 1.0
-		},
-		{
-			url: `${baseUrl}/blog`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 0.8
-		},
-		{
-			url: `${baseUrl}/projects`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 0.8
-		},
-		{
-			url: `${baseUrl}/open-positions`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 0.7
-		},
-		{
-			url: `${baseUrl}/events`,
-			lastModified: now,
-			changeFrequency: 'daily',
-			priority: 0.8
-		},
-		{
-			url: `${baseUrl}/legal/impressum`,
-			lastModified: now,
+			path: '/legal/datenschutzordnung',
 			changeFrequency: 'monthly',
 			priority: 0.3
 		},
-		{
-			url: `${baseUrl}/legal/datenschutz`,
-			lastModified: now,
-			changeFrequency: 'monthly',
-			priority: 0.3
-		},
-		{
-			url: `${baseUrl}/legal/datenschutzordnung`,
-			lastModified: now,
-			changeFrequency: 'monthly',
-			priority: 0.3
-		}
+		{ path: '/legal/satzung', changeFrequency: 'monthly', priority: 0.3 }
 	]
 
-	// Blog posts
 	const blogPosts: SitemapEntry[] = allPosts.map((post) => ({
-		url: `${baseUrl}${post.url}`,
-		lastModified: new Date(post.date).toISOString(),
+		path: post.url,
+		lastModified: toIsoDate(post.date),
 		changeFrequency: 'monthly',
 		priority: 0.5
 	}))
 
-	// Project pages
+	const tags = new Set(
+		allPosts.flatMap((post) => post.tags.map((tag) => tag.toLowerCase()))
+	)
+	const tagPages: SitemapEntry[] = [...tags].map((tag) => ({
+		path: `/blog/tags/${encodeURIComponent(tag)}`,
+		changeFrequency: 'weekly',
+		priority: 0.3
+	}))
+
 	const projectPages: SitemapEntry[] = (projectsData as ProjectDetails[]).map(
 		(project) => ({
-			url: `${baseUrl}/projects/${project.id}`,
-			lastModified: now,
+			path: `/projects/${project.id}`,
 			changeFrequency: 'monthly',
 			priority: 0.6
 		})
 	)
 
-	// Team positions
 	const positionPages: SitemapEntry[] = positions.map((position) => ({
-		url: `${baseUrl}/open-positions/${position.id}`,
-		lastModified: new Date(position.postedAt).toISOString(),
+		path: `/open-positions/${position.id}`,
+		lastModified: toIsoDate(position.postedAt),
 		changeFrequency: 'monthly',
 		priority: 0.5
 	}))
 
+	const { events } = await fetchAllEvents()
+	const eventPages: SitemapEntry[] = events
+		.filter((event) => !event.isInternal)
+		.map((event) => ({
+			path: `/events/${event.id}`,
+			changeFrequency: 'weekly',
+			priority: 0.6
+		}))
+
 	const entries = [
 		...staticPages,
 		...blogPosts,
+		...tagPages,
 		...projectPages,
-		...positionPages
+		...positionPages,
+		...eventPages
 	]
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries
-	.map(
-		(entry) => `  <url>
-    <loc>${escapeXml(entry.url)}</loc>
-    <lastmod>${escapeXml(entry.lastModified)}</lastmod>
-    <changefreq>${escapeXml(entry.changeFrequency)}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`
-	)
-	.join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.map(renderEntry).join('\n')}
 </urlset>`
 }
 
@@ -128,7 +134,7 @@ export const Route = createFileRoute('/sitemap.xml')({
 	server: {
 		handlers: {
 			GET: async () =>
-				new Response(buildSitemap(), {
+				new Response(await buildSitemap(), {
 					headers: {
 						'Content-Type': 'application/xml; charset=utf-8',
 						'Cache-Control':

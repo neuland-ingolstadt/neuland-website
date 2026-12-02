@@ -9,9 +9,14 @@ import {
 	BreadcrumbSeparator
 } from '@/components/ui/breadcrumb'
 import { Link } from '@/i18n/navigation'
-import { useTranslations } from '@/i18n/react'
+import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { SITE_NAME } from '@/lib/seo'
 import { getOutlineDocument, OUTLINE_IDS } from '@/server/legal'
 export const Route = createFileRoute('/$locale/legal/datenschutz')({
+	head: ({ params }) => {
+		const t = createTranslator(resolveLocale(params.locale), 'Footer')
+		return { meta: [{ title: `${t('privacyPolicyWebsite')} - ${SITE_NAME}` }] }
+	},
 	loader: () => getOutlineDocument({ data: OUTLINE_IDS.datenschutzWebsite }),
 	component: Datenschutz
 })

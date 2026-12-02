@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/pagination'
 import { useRouter } from '@/i18n/navigation'
 import { createTranslator, resolveLocale, useTranslations } from '@/i18n/react'
+import { pageMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/$locale/blog/')({
 	validateSearch: (search: Record<string, unknown>) => {
@@ -27,9 +28,7 @@ export const Route = createFileRoute('/$locale/blog/')({
 	head: ({ params }) => {
 		const t = createTranslator(resolveLocale(params.locale), 'Blog.metadata')
 		return {
-			meta: [
-				{ title: t('title'), name: 'description', content: t('description') }
-			]
+			meta: pageMeta({ title: t('title'), description: t('description') })
 		}
 	},
 	component: BlogPage
