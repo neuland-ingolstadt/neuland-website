@@ -43,7 +43,7 @@ export interface Position {
 	language: PositionLanguage
 	hoursPerWeek: { min: number; max: number }
 	projectId?: string
-	contact: { name: string; role: string }
+	contact: { name: string; role: LocalizedText }
 	title: LocalizedText
 	shortDescription: LocalizedText
 	tasks: LocalizedList

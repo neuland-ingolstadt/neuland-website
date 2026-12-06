@@ -13,7 +13,10 @@
 		},
 		"contact": {
 			"name": "Nico Märtin",
-			"role": "Ressortleitung Engineering"
+			"role": {
+				"de": "Vorstand",
+				"en": "Board Member"
+			}
 		},
 		"title": {
 			"de": "Developer für neue Prototypen",
@@ -84,7 +87,10 @@
 		},
 		"contact": {
 			"name": "Nico Märtin",
-			"role": "Ressortleitung Design & Marketing"
+			"role": {
+				"de": "Vorstand",
+				"en": "Board Member"
+			}
 		},
 		"title": {
 			"de": "UI/UX Designer für neue Prototypen",
@@ -149,7 +155,10 @@
 		},
 		"contact": {
 			"name": "Nico Märtin",
-			"role": "Ressortleitung Engineering"
+			"role": {
+				"de": "Vorstand",
+				"en": "Board Member"
+			}
 		},
 		"title": {
 			"de": "Infrastruktur & Kubernetes",
@@ -220,7 +229,10 @@
 		},
 		"contact": {
 			"name": "Nico Märtin",
-			"role": "Ressortleitung Design & Marketing"
+			"role": {
+				"de": "Vorstand",
+				"en": "Board Member"
+			}
 		},
 		"title": {
 			"de": "Social Media & Content",
@@ -291,7 +303,10 @@
 		},
 		"contact": {
 			"name": "Felix Weber",
-			"role": "Ressortleitung Events"
+			"role": {
+				"de": "Ressortleitung Events",
+				"en": "Head of Events"
+			}
 		},
 		"title": {
 			"de": "Event-Orga",
@@ -359,7 +374,10 @@
 		},
 		"contact": {
 			"name": "Felix Weber",
-			"role": "Ressortleitung Management"
+			"role": {
+				"de": "Ressortleitung Management",
+				"en": "Head of Management"
+			}
 		},
 		"title": {
 			"de": "Mitgliederbetreuung & HR",
@@ -430,7 +448,10 @@
 		},
 		"contact": {
 			"name": "Felix Weber",
-			"role": "Ressortleitung Management"
+			"role": {
+				"de": "Ressortleitung Management",
+				"en": "Head of Management"
+			}
 		},
 		"title": {
 			"de": "Vereinsmanagement",
@@ -507,7 +528,10 @@
 		},
 		"contact": {
 			"name": "Felix Weber",
-			"role": "Ressortleitung Management"
+			"role": {
+				"de": "Ressortleitung Management",
+				"en": "Head of Management"
+			}
 		},
 		"title": {
 			"de": "Sponsoren-Akquise",
@@ -567,6 +591,84 @@
 				"Directly helps fund events and projects",
 				"Network with companies from the region",
 				"Experience in sales and negotiation"
+			]
+		}
+	},
+	{
+		"id": "engagement-manager",
+		"jobId": "NL-HR-002",
+		"language": "de",
+		"team": "hr",
+		"status": "open",
+		"postedAt": "2026-12-06",
+		"format": "hybrid",
+		"hoursPerWeek": {
+			"min": 1,
+			"max": 3
+		},
+		"contact": {
+			"name": "Nico Märtin",
+			"role": {
+				"de": "Vorstand",
+				"en": "Board Member"
+			}
+		},
+		"title": {
+			"de": "Engagement Manager*in",
+			"en": "Engagement Manager"
+		},
+		"shortDescription": {
+			"de": "Sorge dafür, dass Mitglieder sich im Verein wohlfühlen, aktiv bleiben und Lust haben, mitzugestalten.",
+			"en": "Make sure members feel at home in the club, stay active and want to help shape it."
+		},
+		"tasks": {
+			"de": [
+				"Mitglieder aktiv betreuen und regelmäßig nach ihrem Befinden fragen",
+				"Ideen entwickeln, wie wir Mitglieder für Projekte und Teams aktivieren",
+				"Ein Programm mit Socializing-Events wie Spieleabenden oder Kennenlern-Runden planen",
+				"Inaktive Mitglieder ansprechen und passende Aufgaben vorschlagen",
+				"Feedback aus dem Verein sammeln und ans Management weitergeben"
+			],
+			"en": [
+				"Actively look after members and check in with them regularly",
+				"Develop ideas for getting members involved in projects and teams",
+				"Plan a program of social events such as game nights or get-to-know-you sessions",
+				"Reach out to inactive members and suggest tasks that suit them",
+				"Collect feedback from the club and pass it on to management"
+			]
+		},
+		"requirements": {
+			"de": [
+				"Freude daran, mit Menschen ins Gespräch zu kommen",
+				"Kreativität und Lust, neue Formate auszuprobieren",
+				"Zuverlässigkeit bei Absprachen und Rückmeldungen"
+			],
+			"en": [
+				"Enjoy talking to people",
+				"Creativity and the drive to try new formats",
+				"Reliability with agreements and follow-ups"
+			]
+		},
+		"niceToHave": {
+			"de": [
+				"Erfahrung in der Betreuung oder Leitung von Gruppen",
+				"Erfahrung mit Community-Arbeit oder Ehrenamt"
+			],
+			"en": [
+				"Experience looking after or leading groups",
+				"Experience with community work or volunteering"
+			]
+		},
+		"benefits": {
+			"de": [
+				"Direkter Einfluss auf die Vereinskultur",
+				"Erfahrung in Community-Management und Eventplanung",
+				"Enge Zusammenarbeit mit Management und Events-Team"
+			],
+			"en": [
+				"Direct influence on the club's culture",
+				"Experience in community management and event planning",
+				"Close collaboration with management and the events team"
 			]
 		}
 	}

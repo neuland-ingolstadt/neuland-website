@@ -236,7 +236,7 @@ const PositionDetailClient = ({ position }: PositionDetailClientProps) => {
 							{position.contact.name}
 						</p>
 						<p className="text-sm text-terminal-text/70 mt-1 mb-0">
-							{position.contact.role}
+							{localize(position.contact.role, locale)}
 						</p>
 					</InfoBox>
 
